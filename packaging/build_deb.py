@@ -86,6 +86,9 @@ def copy_prebuilt(src, dst):
             ddir = os.path.join(dst, kver)
             os.makedirs(ddir, exist_ok=True)
             shutil.copy2(os.path.join(sdir, name), os.path.join(ddir, name))
+            sig = os.path.join(sdir, name + ".sig")
+            if os.path.exists(sig):
+                shutil.copy2(sig, os.path.join(ddir, name + ".sig"))
             count += 1
     return count
 
@@ -262,6 +265,15 @@ def main():
             p = os.path.join(sign_dir, name)
             if os.path.exists(p):
                 shutil.copy2(p, os.path.join(sdest, name))
+        # 平台签名产物附带的证书链与校验说明（若已通过签名服务签名）
+        ctp_certs = os.path.join(PREBUILT_DIR, "certs")
+        if os.path.isdir(ctp_certs):
+            cdst = os.path.join(sdest, "ctp")
+            os.makedirs(cdst, exist_ok=True)
+            for name in sorted(os.listdir(ctp_certs)):
+                p = os.path.join(ctp_certs, name)
+                if os.path.isfile(p):
+                    shutil.copy2(p, os.path.join(cdst, name))
 
         log("收集预签名内核模块")
         n_ko = copy_prebuilt(PREBUILT_DIR, os.path.join(
